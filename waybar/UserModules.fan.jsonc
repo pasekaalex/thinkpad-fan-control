@@ -1,0 +1,84 @@
+// ThinkPad fan-control Waybar widget — module definitions
+// ---------------------------------------------------------------------------
+// HOW TO MERGE
+// These are the fan-related blocks extracted from a JaKooLit-style Waybar
+// UserModules file. Copy each "custom/fan*", "group/fan", and "temperature#fan"
+// key into your own ~/.config/waybar/UserModules object (it is one big JSON
+// object — paste the keys inside the outermost { } and mind the commas).
+//
+// Then reference "group/fan" (and optionally "temperature#fan") from your bar's
+// "modules-left" / "modules-center" / "modules-right" array in your active
+// Waybar config.
+//
+// "group/fan" is a hover drawer: the always-visible "custom/fan" status pill
+// expands to reveal the MAX / preset / EC-auto buttons. All actions are driven
+// by waybar/FanControl.sh (place it at ~/.config/hypr/UserScripts/FanControl.sh
+// or adjust the paths below).
+//
+// Signal 9 (SIGRTMIN+9) is used to refresh the widget immediately after a click;
+// FanControl.sh sends it via `pkill -RTMIN+9 waybar`.
+// ---------------------------------------------------------------------------
+{
+"custom/fan": {
+	"exec": "$HOME/.config/hypr/UserScripts/FanControl.sh status",
+	"return-type": "json",
+	"interval": 3,
+	"signal": 9,
+	"exec-on-event": true,
+	"on-click": "$HOME/.config/hypr/UserScripts/FanControl.sh max",
+	"on-click-right": "$HOME/.config/hypr/UserScripts/FanControl.sh preset",
+	"on-click-middle": "$HOME/.config/hypr/UserScripts/FanControl.sh auto",
+	"on-scroll-up": "$HOME/.config/hypr/UserScripts/FanControl.sh up",
+	"on-scroll-down": "$HOME/.config/hypr/UserScripts/FanControl.sh down",
+	"tooltip": true
+},
+
+"custom/fan-max": {
+	"format": "󰓅",
+	"tooltip-format": "Fan: MAX blast (disengaged)",
+	"on-click": "$HOME/.config/hypr/UserScripts/FanControl.sh max"
+},
+
+"custom/fan-preset": {
+	"format": "󰑓",
+	"tooltip-format": "Fan: revert to preset curve (thinkfan)",
+	"on-click": "$HOME/.config/hypr/UserScripts/FanControl.sh preset"
+},
+
+"custom/fan-auto": {
+	"format": "󰁪",
+	"tooltip-format": "Fan: EC firmware auto",
+	"on-click": "$HOME/.config/hypr/UserScripts/FanControl.sh auto"
+},
+
+"group/fan": {
+	"orientation": "inherit",
+	"drawer": {
+		"transition-duration": 500,
+		"children-class": "fan-drawer",
+		"transition-left-to-right": true
+	},
+	"modules": [
+		"custom/fan",
+		"custom/fan-max",
+		"custom/fan-preset",
+		"custom/fan-auto"
+	]
+},
+
+// Optional companion module: a plain temperature readout for the fan's sensor.
+// NOTE: "hwmon-path-abs" below is a k10temp PCI path that is correct for one
+// specific P14s Gen 5 AMD. Verify yours with:
+//   for h in /sys/class/hwmon/hwmon*; do echo "$h $(cat $h/name)"; done
+// and point hwmon-path-abs at the k10temp hwmon directory on your machine.
+"temperature#fan": {
+	"interval": 2,
+	"tooltip": true,
+	"hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+	"input-filename": "temp1_input",
+	"critical-threshold": 80,
+	"format-critical": "{temperatureC}°C {icon}",
+	"format": "{temperatureC}°C {icon}",
+	"format-icons": ["󰈸"]
+}
+}

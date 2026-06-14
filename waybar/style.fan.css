@@ -1,0 +1,44 @@
+/* ThinkPad fan-control Waybar widget — styling
+ * ---------------------------------------------------------------------------
+ * HOW TO MERGE
+ * Append these rules to your active Waybar stylesheet
+ * (e.g. ~/.config/waybar/style.css or the theme it points at).
+ *
+ * The mode colors on #custom-fan match the classes emitted by
+ * FanControl.sh's status JSON: preset (default), manual, max, auto.
+ * Colors below are Catppuccin-ish accents — tweak to taste.
+ * ---------------------------------------------------------------------------
+ */
+
+/* custom/fan widget — mode colors */
+#custom-fan {
+	padding: 0 6px;
+}
+#custom-fan.manual {
+	color: #f9e2af;
+}
+#custom-fan.max {
+	color: #f38ba8;
+}
+#custom-fan.auto {
+	color: #89b4fa;
+}
+
+/* fan drawer buttons + left temp */
+#custom-fan-max,
+#custom-fan-preset,
+#custom-fan-auto {
+	padding: 0 6px;
+}
+#custom-fan-max {
+	color: #f38ba8;
+}
+#custom-fan-preset {
+	color: #a6e3a1;
+}
+#custom-fan-auto {
+	color: #89b4fa;
+}
+#temperature.fan {
+	padding: 0 6px;
+}

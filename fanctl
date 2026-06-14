@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Root helper for the waybar fan widget. Installed root-owned at /usr/local/bin/fanctl;
+# alex has passwordless sudo for exactly this path (/etc/sudoers.d/fanctl).
+# preset = hand control back to thinkfan (rev-5 curve). Everything else stops
+# thinkfan and pins the EC: max = disengaged (unregulated ~5500rpm), auto = EC
+# firmware curve, level N = fixed level 0-7.
+set -euo pipefail
+FAN=/proc/acpi/ibm/fan
+
+case "${1:-}" in
+  preset) systemctl start thinkfan ;;
+  max)    systemctl stop thinkfan; echo "level disengaged" > "$FAN" ;;
+  auto)   systemctl stop thinkfan; echo "level auto" > "$FAN" ;;
+  level)  [[ "${2:-}" =~ ^[0-7]$ ]] || { echo "usage: fanctl level <0-7>" >&2; exit 1; }
+          systemctl stop thinkfan; echo "level $2" > "$FAN" ;;
+  *) echo "usage: fanctl preset|max|auto|level <0-7>" >&2; exit 1 ;;
+esac

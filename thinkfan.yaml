@@ -1,0 +1,26 @@
+# ThinkPad P14s Gen 5 AMD — fan curve rev 5 (2026-06-11)
+# Sensor: k10temp Tctl — instant response; the EC sensor lags ~20s on temp spikes.
+# Alex's spec: fan always on above 44C; desk work (54-55C) sits on the L2 ~2960rpm
+# base (stock-EC steady point that kept Tuesday <=72C); MAX fan (L7) from >74C.
+# Pair with zz-args.conf (-s 1 -b 15): spikes jump ~2 levels above the target
+# band, then step back down as the bias offset decays — settle once stable.
+# Engage: >44→L1, >49→L2(base), >57→L3, >62→L4, >66→L5, >70→L6, >74→L7, >86→max
+
+sensors:
+  - hwmon: /sys/class/hwmon
+    name: k10temp
+    indices: [1]
+
+fans:
+  - tpacpi: /proc/acpi/ibm/fan
+
+levels:
+  - [0, 0, 44]
+  - [1, 41, 49]
+  - [2, 45, 57]
+  - [3, 53, 62]
+  - [4, 58, 66]
+  - [5, 62, 70]
+  - [6, 66, 74]
+  - [7, 70, 86]
+  - ["level disengaged", 82, 32767]
